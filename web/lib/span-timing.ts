@@ -35,9 +35,12 @@ export function timelinePosition(
   bounds: TimeBounds
 ): { offsetPct: number; widthPct: number } {
   const start = new Date(span.started_at).getTime();
-  const offsetPct = Math.max(((start - bounds.startMs) / bounds.totalMs) * 100, 0);
+  const rawOffsetPct = ((start - bounds.startMs) / bounds.totalMs) * 100;
   const rawWidthPct = (span.duration_ms / bounds.totalMs) * 100;
-  const widthPct = Math.min(Math.max(rawWidthPct, MIN_WIDTH_PCT), 100 - offsetPct);
 
-  return { offsetPct, widthPct: Math.max(widthPct, MIN_WIDTH_PCT) };
+  // Honor the minimum width first, then move the bar left if it would overflow.
+  const widthPct = Math.min(Math.max(rawWidthPct, MIN_WIDTH_PCT), 100);
+  const offsetPct = Math.min(Math.max(rawOffsetPct, 0), 100 - widthPct);
+
+  return { offsetPct, widthPct };
 }
